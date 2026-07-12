@@ -8,8 +8,12 @@
 [node name="CardManager" type="Node2D" parent="." unique_id=1882715565]
 script = ExtResource("1_uu6xs")
 
+[node name="UILayer" type="CanvasLayer" parent="CardManager" unique_id=1938197181]
+
 [node name="Card" parent="CardManager" unique_id=1728280149 instance=ExtResource("2_r0du0")]
 position = Vector2(382, 249)
 
 [node name="Card2" parent="CardManager" unique_id=258930492 instance=ExtResource("2_r0du0")]
 position = Vector2(776, 259)
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="CardManager" unique_id=54630553]
