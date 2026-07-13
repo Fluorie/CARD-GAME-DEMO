@@ -20,6 +20,11 @@ func try_place_card(card: Node2D) -> bool:
 	return true
 
 
+func clear_card() -> void:
+	occupied_card = null
+	queue_redraw()
+
+
 func _draw() -> void:
 	var bounds := Rect2(Vector2(-135, -155), Vector2(270, 310))
 	var fill_color := Color("22324a") if is_empty() else Color("263c38")
