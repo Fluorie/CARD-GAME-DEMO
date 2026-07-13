@@ -2,8 +2,53 @@
 
 [ext_resource type="Script" uid="uid://d35quw3fvgk1p" path="res://CardManager.gd" id="1_uu6xs"]
 [ext_resource type="PackedScene" uid="uid://damfk7mit5nt3" path="res://Card.tscn" id="2_r0du0"]
+[ext_resource type="Script" path="res://CardSlot.gd" id="3_slot"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_left_slot"]
+size = Vector2(270, 310)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_right_slot"]
+size = Vector2(270, 310)
 
 [node name="Main" type="Node2D" unique_id=1964650727]
+
+[node name="LeftSlot" type="Area2D" parent="." unique_id=191491002]
+position = Vector2(352, 470)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("3_slot")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftSlot"]
+shape = SubResource("RectangleShape2D_left_slot")
+
+[node name="Label" type="Label" parent="LeftSlot"]
+offset_left = -135.0
+offset_top = -190.0
+offset_right = 135.0
+offset_bottom = -160.0
+theme_override_colors/font_color = Color(0.62, 0.76, 0.9, 1)
+theme_override_font_sizes/font_size = 18
+text = "LEFT SLOT"
+horizontal_alignment = 1
+
+[node name="RightSlot" type="Area2D" parent="." unique_id=180591003]
+position = Vector2(800, 470)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("3_slot")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightSlot"]
+shape = SubResource("RectangleShape2D_right_slot")
+
+[node name="Label" type="Label" parent="RightSlot"]
+offset_left = -135.0
+offset_top = -190.0
+offset_right = 135.0
+offset_bottom = -160.0
+theme_override_colors/font_color = Color(0.62, 0.76, 0.9, 1)
+theme_override_font_sizes/font_size = 18
+text = "RIGHT SLOT"
+horizontal_alignment = 1
 
 [node name="CardManager" type="Node2D" parent="." unique_id=1882715565]
 script = ExtResource("1_uu6xs")

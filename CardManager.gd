@@ -1,11 +1,13 @@
 extends Node2D
 
 const COLLISION_MASK_CARD = 1
+const COLLISION_MASK_SLOT = 2
 
 
 var screen_size
-var card_being_dragged
-var is_hovering_on_card
+var card_being_dragged: Node2D
+var drag_start_position: Vector2
+var is_hovering_on_card := false
 
 
 func _ready() -> void:
@@ -27,9 +29,37 @@ func _input(event):
 		if event.pressed:
 			var card = raycast_check_for_card()
 			if card:
-				card_being_dragged = card
+				start_drag(card)
 		else:
-			card_being_dragged = null
+			finish_drag()
+
+
+func start_drag(card):
+	if card.is_locked:
+		return
+
+	card_being_dragged = card
+	drag_start_position = card.global_position
+	card.scale = Vector2(1, 1)
+	card.z_index = 3
+
+
+func finish_drag():
+	if not card_being_dragged:
+		return
+
+	var dropped_card := card_being_dragged
+	var target_slot := get_slot_under_mouse()
+	if target_slot and target_slot.try_place_card(dropped_card):
+		dropped_card.scale = Vector2.ONE
+		dropped_card.z_index = 2
+	else:
+		dropped_card.global_position = drag_start_position
+		dropped_card.scale = Vector2(1.05, 1.05)
+		dropped_card.z_index = 2
+
+	card_being_dragged = null
+
 
 
 func connect_card_signals(card):
@@ -44,13 +74,15 @@ func on_hovered_over_card(card):
 
 
 func on_hovered_off_card(card):
-	highlight_card(card, false)
-	# Check if hovered off card straight on to another card
-	var new_card_hovered = raycast_check_for_card()
-	if new_card_hovered:
-		highlight_card(new_card_hovered, true)
-	else:
-		is_hovering_on_card = false
+	if !card_being_dragged:
+		#if not dragging
+		highlight_card(card, false)
+		# Check if hovered off card straight on to another card
+		var new_card_hovered = raycast_check_for_card()
+		if new_card_hovered:
+			highlight_card(new_card_hovered, true)
+		else:
+			is_hovering_on_card = false
 
 
 func highlight_card(card, hovered):
@@ -70,6 +102,31 @@ func raycast_check_for_card():
 	parameters.collision_mask = COLLISION_MASK_CARD
 	var result = space_state.intersect_point(parameters)
 	if result.size() > 0:
-		return result[0].collider.get_parent()
+		#return result[0].collider.get_parent()
+		return get_card_with_highest_z_index(result)
 	return null
-	
+
+
+func get_slot_under_mouse() -> CardSlot:
+	var space_state := get_world_2d().direct_space_state
+	var parameters := PhysicsPointQueryParameters2D.new()
+	parameters.position = get_global_mouse_position()
+	parameters.collide_with_areas = true
+	parameters.collision_mask = COLLISION_MASK_SLOT
+	var results := space_state.intersect_point(parameters)
+	if results.is_empty():
+		return null
+	return results[0].collider as CardSlot
+
+
+func get_card_with_highest_z_index(cards):
+#Assume the first card in cards array has the highest z index
+	var highest_z_card = cards[0].collider.get_parent()
+	var highest_z_index = highest_z_card.z_index
+
+	for i in range(1, cards.size()):
+		var current_card = cards[i].collider.get_parent()
+		if current_card.z_index > highest_z_index:
+			highest_z_card = current_card
+			highest_z_index = current_card.z_index
+	return highest_z_card
